@@ -192,7 +192,11 @@ PAGE = """
 </section>
 
 <section class="card">
- <h2>📋 Register</h2>
+ <h2>📋 Register
+  {% if rows %}<form method=post action=/reset style="margin-left:auto"
+   onsubmit="return confirm('Wipe ALL students and start over? The dice will forget everything.')">
+   <button style="background:#ffb8b8">🗑️ Reset</button></form>{% endif %}
+ </h2>
  <div class="chips">
   <span class="chip">👥 {{rows|length}} total</span>
   <span class="chip g">✅ {{present}} present</span>
@@ -263,6 +267,12 @@ def mark():
     n = mark_all()
     return redirect(f"/?msg=Judged {n} students. Their fate is sealed.")
 
+@app.post("/reset")
+def reset():
+    db().execute("DELETE FROM students")
+    db().commit()
+    return redirect("/?msg=Register wiped. Everyone gets a fresh chance at fate.")
+
 @app.post("/appeal/<sid>")
 def appeal(sid):
     return redirect("/?msg=Appeal denied. The dice have spoken. Try again in 4-6 business years.")
@@ -277,11 +287,11 @@ def fairness():
     out.append("</ul><a href=/>Back</a>")
     return "".join(out)
 
-# No edit route. No delete route. That's the feature.
+# No edit route. No per-student delete. Only the big red Reset button.
 @app.route("/edit/<sid>", methods=["GET", "POST"])
 @app.route("/delete/<sid>", methods=["GET", "POST"])
 def nope(sid):
     abort(403, "Locked. Forever. Like your attendance.")
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run()
